@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nextx-room-pwa-v6';
+const CACHE_NAME = 'nextx-room-pwa-v7';
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();
@@ -15,6 +15,7 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
   const url = e.request.url;
+  if (new URL(url).origin !== self.location.origin || new URL(url).pathname.endsWith('.apk')) return;
   if (url.includes('.m3u8') || url.includes('.ts') || url.includes('themoviedb.org')) return;
   e.respondWith(
     fetch(e.request)

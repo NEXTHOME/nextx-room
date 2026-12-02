@@ -1,209 +1,57 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ka">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>NEXTX Room</title>
-
-    <!-- iOS / PWA Meta Tags -->
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="NEXTX Room">
-    <meta name="theme-color" content="#070910">
-    <link rel="apple-touch-icon" href="Logo1.png">
-    <link rel="icon" type="image/png" href="Logo1.png">
-    <link rel="manifest" href="manifest.json">
-
-    <link rel="stylesheet" href="css/mobile.css">
-    <script type="text/javascript" src="js/channels_data.js"></script>
-    <script type="text/javascript" src="js/movies_data.js"></script>
-    <script type="text/javascript" src="js/hls.min.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0e14">
+  <meta name="description" content="ჩამოტვირთე NextX TV-ის APK Android TV / Google TV ტელევიზორისთვის.">
+  <title>NextX TV — APK-ის ჩამოტვირთვა</title>
+  <link rel="icon" href="icon.png">
+  <link rel="stylesheet" href="download.css">
 </head>
 <body>
-
-    <!-- Animated X -> NEXTX ROOM Intro Overlay -->
-    <div id="intro-overlay" class="intro-overlay active">
-        <video id="intro-video" src="nextx_intro.mp4" muted playsinline webkit-playsinline autoplay preload="auto" style="width:100%;height:100%;object-fit:contain;background:#000;"></video>
-    </div>
-
-    <div id="mobile-app">
-        <!-- iOS Install Banner (visible only in Safari outside standalone) -->
-        <div id="ios-install-banner" class="ios-install-banner" style="display:none;">
-            <span>📲 iPhone-ზე დასაყენებლად: <b>Share (⎙) → Add to Home Screen</b></span>
-            <button id="btn-dismiss-ios">✕</button>
+<div class="wrap">
+  <header>
+    <a class="brand" href="./" aria-label="NextX მთავარი"><img src="Logo1.png" alt="">NEXTX ROOM X</a>
+    <a class="web-link" href="app.html">ვებ ვერსია <span aria-hidden="true">↗</span></a>
+  </header>
+  <main>
+    <div class="eyebrow"><span class="dot" aria-hidden="true"></span> ANDROID TV / GOOGLE TV</div>
+    <h1>შენი კინოსამყარო.<br>შენს ტელევიზორზე.</h1>
+    <p class="intro">ჩამოტვირთე NextX TV და დააყენე აპი ტელევიზორზე — ერთი ფაილი, რამდენიმე მარტივი ნაბიჯი.</p>
+    <article class="download-card" aria-labelledby="app-title">
+      <div class="card-body">
+        <div class="app-heading">
+          <div class="app-icon" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><path d="M9 31V9h6l10 14V9h6v22h-6L15 17v14H9Z" fill="#dce5f1"/></svg></div>
+          <div><h2 id="app-title">NextX TV</h2><p>აპლიკაცია შენი ტელევიზორისთვის</p></div>
         </div>
-
-        <!-- Sticky Top App Bar -->
-        <header class="app-header">
-            <div class="header-top-row">
-                <div class="brand">
-                    <img src="Logo1.png" alt="X" style="width:30px;height:30px;object-fit:contain;margin-right:6px;border-radius:6px;">
-                    <span class="brand-next">NEXT</span><span class="brand-x">X</span>
-                    <span class="brand-tag">ROOM</span>
-                </div>
-                <div class="header-actions">
-                    <button id="btn-cavea-top" class="cavea-pill-btn" style="display:none;">🍿 Cavea+</button>
-                    <button id="btn-toggle-search" class="icon-btn" aria-label="ძებნა">🔍</button>
-                </div>
-            </div>
-            <div id="search-bar-wrap" class="search-bar-wrap hidden">
-                <input id="search-input" type="search" placeholder="მოძებნე ფილმი, სერიალი ან არხი..." autocomplete="off">
-                <button id="btn-clear-search" class="clear-search-btn">✕</button>
-            </div>
-        </header>
-
-        <!-- Main Scrollable Content -->
-        <main class="main-scroll" id="main-scroll">
-
-            <!-- TAB 1: CINEMA & FAVORITES -->
-            <section id="tab-cinema" class="tab-view active">
-                <div id="cinema-filters" class="filters-sticky">
-                    <div class="pills-scroll" id="lang-row">
-                        <button class="pill active" data-lang="GEO">🇬🇪 ქართულად</button>
-                        <button class="pill" data-lang="ALL">🌟 ყველა ენა</button>
-                        <button class="pill" data-lang="TUR">🇹🇷 თურქულად</button>
-                        <button class="pill" data-lang="RUS">🇷🇺 რუსულად</button>
-                        <button class="pill" data-lang="ENG">🇬🇧 ინგლისურად</button>
-                    </div>
-                    <div class="pills-scroll" id="cat-row">
-                        <button class="pill active" data-cat="ALL">🔥 პოპულარული</button>
-                        <button class="pill" data-cat="GEO_MOVIES">🇬🇪 ქართული კინო</button>
-                        <button class="pill" data-cat="SERIES">🍿 სერიალები</button>
-                        <button class="pill" data-cat="ACTION">💥 მძაფრსიუჟეტიანი</button>
-                        <button class="pill" data-cat="COMEDY">😂 კომედია</button>
-                        <button class="pill" data-cat="SCIFI">🚀 ფანტასტიკა</button>
-                        <button class="pill" data-cat="ANIMATION">👶 ანიმაცია</button>
-                        <button class="pill" data-cat="CLASSICS">👑 კლასიკა</button>
-                    </div>
-                </div>
-
-                <!-- Continue Watching Row -->
-                <div id="continue-section" class="continue-section" style="display:none;">
-                    <div class="section-meta">
-                        <h2>▶️ გაგრძელება</h2>
-                    </div>
-                    <div id="continue-row" class="continue-row"></div>
-                </div>
-
-                <div class="section-meta">
-                    <h2 id="catalog-title">🔥 პოპულარული ფილმები • ქართულად</h2>
-                    <span id="catalog-count" class="count-badge">ჩატვირთვა...</span>
-                </div>
-
-                <div id="movies-grid" class="movies-grid"></div>
-                <div id="grid-loader" class="loader" style="display:none;"></div>
-                <div id="empty-state" class="empty-state" style="display:none;">
-                    <p>ფილმები ვერ მოიძებნა</p>
-                    <span>სცადეთ სხვა კატეგორია, ენა ან საძიებო სიტყვა</span>
-                </div>
-            </section>
-
-            <!-- TAB 2: LIVE TV (131 CHANNELS) -->
-            <section id="tab-tv" class="tab-view">
-                <div class="filters-sticky">
-                    <div class="pills-scroll" id="tv-group-row">
-                        <button class="pill active" data-grp="ALL">ყველა (131)</button>
-                        <button class="pill" data-grp="🇬🇪 ქართული არხები">🇬🇪 ქართული</button>
-                        <button class="pill" data-grp="⚽ სპორტი">⚽ სპორტი</button>
-                        <button class="pill" data-grp="🍿 Digi+ & CINE+">🍿 კინო</button>
-                        <button class="pill" data-grp="👶 საბავშვო">👶 საბავშვო</button>
-                        <button class="pill" data-grp="🌍 მსოფლიო & News">🌍 News</button>
-                        <button class="pill" data-grp="🎵 მუსიკა">🎵 მუსიკა</button>
-                        <button class="pill" data-grp="🎬 Silk TV & კინო">🎬 Silk TV</button>
-                    </div>
-                </div>
-
-                <div class="section-meta">
-                    <h2>📺 პირდაპირი ეთერი</h2>
-                    <span id="tv-count" class="count-badge">131 არხი</span>
-                </div>
-
-                <div id="tv-list" class="tv-list"></div>
-            </section>
-
-        </main>
-
-        <!-- Bottom Navigation Bar -->
-        <nav class="bottom-nav">
-            <button class="nav-item active" data-tab="cinema" id="nav-cinema">
-                <span class="nav-icon">🎬</span>
-                <span class="nav-label">კინოთეატრი</span>
-            </button>
-            <button class="nav-item" data-tab="tv" id="nav-tv">
-                <span class="nav-icon">📺</span>
-                <span class="nav-label">ტელევიზია</span>
-            </button>
-            <button class="nav-item" data-tab="cavea" id="nav-cavea" style="display:none;">
-                <span class="nav-icon">🍿</span>
-                <span class="nav-label">Cavea+</span>
-            </button>
-            <button class="nav-item" data-tab="favorites" id="nav-fav">
-                <span class="nav-icon">❤️</span>
-                <span class="nav-label">რჩეულები</span>
-            </button>
-        </nav>
-
-        <!-- Movie / Series Detail Bottom Sheet -->
-        <div id="movie-sheet-backdrop" class="sheet-backdrop">
-            <div id="movie-sheet" class="bottom-sheet">
-                <div class="sheet-handle"></div>
-                <button id="btn-sheet-close" class="sheet-close-btn">✕</button>
-
-                <div class="sheet-hero">
-                    <img id="dlg-poster" class="sheet-poster" src="icon.png" alt="Poster">
-                    <div class="sheet-hero-info">
-                        <h1 id="dlg-title">ფილმის დასახელება</h1>
-                        <div class="sheet-tags">
-                            <span id="dlg-year" class="tag tag-year">2024</span>
-                            <span id="dlg-rating" class="tag tag-rating">⭐ 8.5</span>
-                            <span id="dlg-lang-badge" class="tag tag-lang">ქართულად</span>
-                        </div>
-                        <span id="dlg-cat-badge" class="tag tag-cat">ფილმი</span>
-                    </div>
-                </div>
-
-                <p id="dlg-desc" class="sheet-desc">ფილმის მოკლე შინაარსი...</p>
-
-                <div id="sheet-episodes-wrap" class="sheet-episodes-wrap" style="display:none;">
-                    <div class="sources-label">🍿 სეზონები და სერიები:</div>
-                    <div id="dlg-seasons-row" class="pills-scroll" style="padding: 2px 0 8px;"></div>
-                    <div id="dlg-episodes-list" class="episodes-list"></div>
-                </div>
-
-                <div class="sheet-sources">
-                    <div class="sources-label">🌐 სერვერები და ენა:</div>
-                    <div id="dlg-sources-chips" class="sources-chips"></div>
-                </div>
-
-                <div class="sheet-actions">
-                    <button id="btn-dlg-play" class="btn-primary-play">▶️ ყურება</button>
-                    <button id="btn-dlg-fav" class="btn-secondary-fav">❤️ შენახვა</button>
-                </div>
-            </div>
-        </div>
-
-        <!-- In-Browser Fullscreen Video Player Modal (for iOS & Web PWA) -->
-        <div id="pwa-player-modal" class="pwa-player-modal">
-            <div class="pwa-player-top">
-                <button id="btn-pwa-close" class="pwa-pill-btn">← უკან</button>
-                <div class="pwa-player-titles">
-                    <div id="pwa-player-title">NEXTX Room</div>
-                    <div id="pwa-player-sub">🔴 პირდაპირი ეთერი</div>
-                </div>
-            </div>
-            <div class="pwa-video-box">
-                <video id="pwa-video" controls playsinline webkit-playsinline autoplay></video>
-                <iframe id="pwa-iframe" referrerpolicy="no-referrer" style="display:none;width:100%;height:100%;border:0;background:#000;" allowfullscreen allow="autoplay; encrypted-media; fullscreen"></iframe>
-            </div>
-            <div id="pwa-player-actions" class="pwa-player-actions"></div>
-        </div>
-    </div>
-
-    <script src="js/pwa_app.js"></script>
-    <script>
-        if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('./sw.js').catch(() => {});
-        }
-    </script>
+        <dl class="meta">
+          <div><dt>ვერსია</dt><dd>1.0.0</dd></div>
+          <div><dt>განახლება</dt><dd>02.12.2026</dd></div>
+          <div><dt>ფაილის ზომა</dt><dd>21.3 MB</dd></div>
+        </dl>
+        <a class="download-button" href="https://github.com/NEXTHOME/nextx-room/releases/download/tv-2026-12-02/NextX-TV-2026-12-02.apk" aria-label="NextX TV APK ფაილის ჩამოტვირთვა, 21.3 მეგაბაიტი">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg>
+          APK-ის ჩამოტვირთვა
+        </a>
+        <p class="file-caption">NextX-TV-2026-12-02.apk · Android TV / Google TV</p>
+      </div>
+      <div class="visual" aria-hidden="true">
+        <div class="tv"><div class="tv-screen"><div class="tv-brand">NEXTX ROOM X</div><div class="tv-hero"></div><div class="tv-tiles"><i></i><i></i><i></i><i></i><i></i></div></div><div class="tv-stand"></div></div>
+        <span class="visual-caption">MADE FOR YOUR BIG SCREEN</span>
+      </div>
+    </article>
+    <details class="help">
+      <summary>როგორ დავაყენო ტელევიზორზე?</summary>
+      <ol class="steps">
+        <li>ტელევიზორის ბრაუზერში გახსენი <strong>tv.nextx.ge</strong> და დააჭირე ჩამოტვირთვას. ფაილის გადატანა USB-ითაც შეგიძლია.</li>
+        <li>გახსენი ჩამოტვირთული <strong>APK ფაილი</strong>. თუ ტელევიზორი მოგთხოვს, დაუშვი ინსტალაცია შესაბამისი ბრაუზერიდან ან ფაილების მმართველიდან.</li>
+        <li>აირჩიე <strong>„ინსტალაცია“</strong>, შემდეგ გახსენი NextX TV და შედი შენს ანგარიშზე.</li>
+      </ol>
+    </details>
+    <p class="activation-note"><strong>ანგარიშის გააქტიურება:</strong> პაკეტი ავტომატურად ჩაირთვება გადახდის ან ვაუჩერის დადასტურების შემდეგ. ამ APK-ში ანგარიშის სერვერი ადგილობრივ ქსელშია — შესვლისა და გააქტიურებისთვის მასთან კავშირია საჭირო.</p>
+  </main>
+  <footer><span>© 2026 NextX Room X</span><a href="https://github.com/NEXTHOME/nextx-room/releases/tag/tv-2026-12-02" target="_blank" rel="noopener">ფაილის გვერდი GitHub-ზე ↗</a></footer>
+</div>
 </body>
 </html>
