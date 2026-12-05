@@ -240,14 +240,53 @@
     btn.addEventListener('click', () => selectLivePlaylist(btn.dataset.pl));
   });
 
+  const SMART_PL2_CATS = [
+    {
+      key: 'SMART_UFC',
+      label: '🥊 UFC / MMA / Боец',
+      match: (c) => /боец|бокс|ufc|mma|fight|удар|udar|мма|бой/i.test(c.name)
+    },
+    {
+      key: 'SMART_FOOTBALL',
+      label: '⚽ ფეხბურთი & Setanta',
+      match: (c) => /футбол|football|setanta|матч!\s*премьер|матч\s*тв|матч!\s*арена|eleven\s*sports|bein|tnt\s*sports/i.test(c.name)
+    },
+    {
+      key: 'SMART_SPORTS',
+      label: '🏆 ყველა სპორტი',
+      match: (c) => /боец|бокс|ufc|mma|fight|удар|матч|спорт|sport|setanta|eurosport|футбол|football|хоккей|кхл|khl|теннис|viasat\s*sport|extreme/i.test(c.name + ' ' + c.group)
+    },
+    {
+      key: 'SMART_CINEMA',
+      label: '🎬 კინო & სერიალები',
+      match: (c) => /кино|kino|film|cinema|tv1000|hbo|amedia|комедия|боевик|фантастика/i.test(c.name + ' ' + c.group)
+    }
+  ];
+
   function renderLiveGroups() {
     const counts = new Map();
     for (const c of state.channels) counts.set(c.group, (counts.get(c.group) || 0) + 1);
-    const groups = [{ name: 'ALL', label: `ყველა (${state.channels.length})` }].concat(
-      Array.from(counts.entries())
-        .slice(0, 14)
-        .map(([name, count]) => ({ name, label: `${name} (${count})` }))
-    );
+
+    let groups = [];
+    if (state.activePlaylist === '2') {
+      for (const sc of SMART_PL2_CATS) {
+        const cnt = state.channels.filter(sc.match).length;
+        if (cnt > 0) groups.push({ name: sc.key, label: `${sc.label} (${cnt})` });
+      }
+      groups.push({ name: 'ALL', label: `ყველა (${state.channels.length})` });
+      groups = groups.concat(
+        Array.from(counts.entries())
+          .slice(0, 10)
+          .map(([name, count]) => ({ name, label: `${name} (${count})` }))
+      );
+    } else {
+      groups = [{ name: 'ALL', label: `ყველა (${state.channels.length})` }].concat(
+        Array.from(counts.entries())
+          .slice(0, 14)
+          .map(([name, count]) => ({ name, label: `${name} (${count})` }))
+      );
+    }
+
     const wrap = $('live-groups');
     wrap.innerHTML = groups
       .map((g) => `<button class="pill ${state.activeGroup === g.name ? 'active' : ''}" data-group="${escapeHtml(g.name)}" tabindex="0">${escapeHtml(g.label)}</button>`)
@@ -262,7 +301,10 @@
   }
 
   function renderLiveChannels() {
-    const list = state.activeGroup === 'ALL' ? state.channels : state.channels.filter((c) => c.group === state.activeGroup);
+    const smartCat = SMART_PL2_CATS.find((sc) => sc.key === state.activeGroup);
+    const list = smartCat
+      ? state.channels.filter(smartCat.match)
+      : (state.activeGroup === 'ALL' ? state.channels : state.channels.filter((c) => c.group === state.activeGroup));
     const grid = $('live-grid');
     if (!list.length) {
       grid.innerHTML = '<div class="empty-box">არხები ვერ მოიძებნა</div>';
