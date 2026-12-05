@@ -7,7 +7,7 @@
   <title>NextX TV — LG Smart TV</title>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="../icon.png">
-  <link rel="stylesheet" href="./app.css">
+  <link rel="stylesheet" href="./app.css?v=2">
   <style>
     .iframe-el {
       position: absolute;
@@ -236,6 +236,7 @@
           <div id="osd-sub" class="osd-sub">HD</div>
         </div>
         <div class="osd-top-actions">
+          <button id="btn-player-engine" class="osd-btn" tabindex="0">⚙️ რეჟიმი: Auto</button>
           <button id="btn-player-channels" class="osd-btn" style="display:none;" tabindex="0">📺 არხები</button>
           <button id="btn-player-archive" class="osd-btn" style="display:none;" tabindex="0">⏪ არქივი</button>
           <button id="btn-player-sources" class="osd-btn" style="display:none;" tabindex="0">🌐 სერვერი</button>
@@ -270,6 +271,6 @@
   </div>
 
   <div id="toast" class="toast"></div>
-  <script src="./app.js"></script>
+  <script src="./app.js?v=2"></script>
 </body>
 </html>

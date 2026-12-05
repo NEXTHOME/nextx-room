@@ -687,11 +687,20 @@ input:focus,
   padding-top: 8px;
 }
 
-/* Fullscreen Video Player */
+/* Fullscreen Video Player — LG webOS Hardware Video Plane Safe */
+html.player-active,
+body.player-active {
+  background: transparent !important;
+}
+
+body.player-active #app {
+  display: none !important;
+}
+
 .player-overlay {
   position: fixed;
   inset: 0;
-  background: #000;
+  background: transparent !important;
   display: none;
   z-index: 100;
 }
@@ -701,10 +710,14 @@ input:focus,
 }
 
 .video-el {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  background: #000;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: transparent !important;
+  z-index: 1;
+  display: block;
 }
 
 .video-el::cue {
@@ -716,17 +729,22 @@ input:focus,
 }
 
 .player-spinner {
-  position: absolute;
-  inset: 0;
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 14px;
-  background: rgba(0, 0, 0, 0.45);
+  padding: 24px 36px;
+  border-radius: 18px;
+  background: rgba(7, 9, 15, 0.82);
   pointer-events: none;
   font-size: 20px;
   font-weight: 700;
+  z-index: 110;
 }
 
 .spinner-ring {
@@ -743,14 +761,15 @@ input:focus,
 }
 
 .player-osd {
-  position: absolute;
+  position: fixed;
   inset: 0;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 24px 32px;
-  background: linear-gradient(180deg, rgba(0,0,0,0.82) 0%, transparent 25%, transparent 72%, rgba(0,0,0,0.9) 100%);
+  pointer-events: none;
+  background: transparent !important;
   transition: opacity 0.25s ease;
+  z-index: 115;
 }
 
 .player-osd.hidden {
@@ -762,6 +781,9 @@ input:focus,
   display: flex;
   align-items: center;
   gap: 16px;
+  padding: 20px 30px;
+  background: rgba(7, 9, 15, 0.82);
+  pointer-events: auto;
 }
 
 .osd-title-wrap {
@@ -809,6 +831,9 @@ input:focus,
   display: flex;
   flex-direction: column;
   gap: 14px;
+  padding: 18px 30px 24px;
+  background: rgba(7, 9, 15, 0.85);
+  pointer-events: auto;
 }
 
 .progress-wrap {

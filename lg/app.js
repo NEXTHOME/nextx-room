@@ -614,13 +614,31 @@
   });
 
   // =====================================================
-  // PLAYER (HLS + MP4 + IFRAME)
+  // PLAYER (LG webOS Hardware Video Plane + Native HLS / HLS.js + IFRAME)
   // =====================================================
+  const isLgTv = /Web0S|webOS|NetCast|LGE|SmartTV/i.test(navigator.userAgent);
+  const canNativeHls = Boolean(videoEl.canPlayType && videoEl.canPlayType('application/vnd.apple.mpegurl'));
+  let preferredEngine = (isLgTv && canNativeHls) ? 'native' : 'hls';
+  let lastPlayUrl = '';
+  let lastPlayIsHls = false;
+
+  function updateEngineButton() {
+    const btn = $('btn-player-engine');
+    if (btn) btn.textContent = preferredEngine === 'native' ? '⚙️ რეჟიმი: LG Native' : '⚙️ რეჟიმი: HLS.js';
+  }
+  updateEngineButton();
+
+  function setPlayerActiveClass(active) {
+    document.documentElement.classList.toggle('player-active', active);
+    document.body.classList.toggle('player-active', active);
+  }
+
   function destroyMedia() {
     if (state.hls) {
       try { state.hls.destroy(); } catch {}
       state.hls = null;
     }
+    videoEl.onerror = null;
     videoEl.pause();
     videoEl.removeAttribute('src');
     videoEl.load();
@@ -643,30 +661,71 @@
     }
   }
 
+  function startHlsJs(url) {
+    const hls = new window.Hls({
+      enableWorker: !isLgTv,
+      lowLatencyMode: false,
+      maxBufferLength: 30,
+      fragLoadingTimeOut: 20000
+    });
+    state.hls = hls;
+    hls.loadSource(url);
+    hls.attachMedia(videoEl);
+    hls.on(window.Hls.Events.MANIFEST_PARSED, () => {
+      videoEl.play().catch(() => {});
+    });
+    hls.on(window.Hls.Events.ERROR, (_, data) => {
+      if (data.fatal) {
+        if (data.type === window.Hls.ErrorTypes.NETWORK_ERROR) hls.startLoad();
+        else if (data.type === window.Hls.ErrorTypes.MEDIA_ERROR) hls.recoverMediaError();
+        else {
+          playerSpinner.style.display = 'none';
+          showToast('ნაკადი ვერ გაიხსნა — სცადეთ „⚙️ რეჟიმი“ გადართვა');
+        }
+      }
+    });
+  }
+
   function startVideoStream(url, isHls) {
     destroyMedia();
+    lastPlayUrl = url;
+    lastPlayIsHls = Boolean(isHls);
     playerSpinner.style.display = 'flex';
     const looksHls = isHls || /\.m3u8(\?|$)/i.test(url);
-    if (looksHls && window.Hls && window.Hls.isSupported()) {
-      const hls = new window.Hls({ enableWorker: true, maxBufferLength: 30 });
-      state.hls = hls;
-      hls.loadSource(url);
-      hls.attachMedia(videoEl);
-      hls.on(window.Hls.Events.MANIFEST_PARSED, () => videoEl.play().catch(() => {}));
-      hls.on(window.Hls.Events.ERROR, (_, data) => {
-        if (data.fatal) {
-          if (data.type === window.Hls.ErrorTypes.NETWORK_ERROR) hls.startLoad();
-          else if (data.type === window.Hls.ErrorTypes.MEDIA_ERROR) hls.recoverMediaError();
-          else {
-            playerSpinner.style.display = 'none';
-            showToast('ნაკადი ვერ გაიხსნა — სცადეთ სხვა არხი/სერვერი');
-          }
+
+    if (looksHls && preferredEngine === 'native' && canNativeHls) {
+      videoEl.src = url;
+      videoEl.load();
+      videoEl.play().catch(() => {});
+      videoEl.onerror = () => {
+        videoEl.onerror = null;
+        if (window.Hls && window.Hls.isSupported()) {
+          showToast('გადართვა HLS.js რეჟიმზე...');
+          startHlsJs(url);
         }
-      });
+      };
+      return;
+    }
+
+    if (looksHls && window.Hls && window.Hls.isSupported()) {
+      startHlsJs(url);
     } else {
       videoEl.src = url;
+      videoEl.load();
       videoEl.play().catch(() => {});
     }
+  }
+
+  const btnEngine = $('btn-player-engine');
+  if (btnEngine) {
+    btnEngine.addEventListener('click', () => {
+      preferredEngine = preferredEngine === 'native' ? 'hls' : 'native';
+      updateEngineButton();
+      showToast(preferredEngine === 'native' ? 'გადართულია LG Native პლეერზე' : 'გადართულია HLS.js პლეერზე');
+      if (lastPlayUrl && state.playerMode !== 'iframe') {
+        startVideoStream(lastPlayUrl, lastPlayIsHls);
+      }
+    });
   }
 
   function buildArchiveUrl(baseUrl, offsetSec) {
@@ -683,6 +742,7 @@
     state.currentChannelIdx = idx;
     state.currentLiveArchiveSec = archiveSec || 0;
 
+    setPlayerActiveClass(true);
     playerOverlay.classList.add('open');
     playerOverlay.setAttribute('aria-hidden', 'false');
     $('osd-title').textContent = ch.name;
@@ -702,6 +762,7 @@
 
   function playVodVideo(title, url, label) {
     state.playerMode = 'vod';
+    setPlayerActiveClass(true);
     playerOverlay.classList.add('open');
     playerOverlay.setAttribute('aria-hidden', 'false');
     $('osd-title').textContent = title;
@@ -722,6 +783,7 @@
   function playIframeSource(title, url) {
     destroyMedia();
     state.playerMode = 'iframe';
+    setPlayerActiveClass(true);
     playerOverlay.classList.add('open');
     playerOverlay.setAttribute('aria-hidden', 'false');
     videoEl.style.display = 'none';
@@ -736,6 +798,7 @@
   function closePlayer() {
     closePlayerDrawer();
     destroyMedia();
+    setPlayerActiveClass(false);
     playerOverlay.classList.remove('open');
     playerOverlay.setAttribute('aria-hidden', 'true');
     state.playerMode = null;
