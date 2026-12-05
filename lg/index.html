@@ -2,275 +2,178 @@
 <html lang="ka">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <meta name="theme-color" content="#07090f">
+  <meta name="viewport" content="width=1280, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>NextX TV — LG Smart TV</title>
-  <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="../icon.png">
-  <link rel="stylesheet" href="./app.css?v=2">
-  <style>
-    .iframe-el {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      border: 0;
-      background: #000;
-      display: none;
-    }
-    .iframe-el.active {
-      display: block;
-    }
-    .iframe-back-fab {
-      position: absolute;
-      top: 20px;
-      left: 24px;
-      z-index: 140;
-      display: none;
-    }
-    .iframe-back-fab.active {
-      display: inline-flex;
-    }
-  </style>
+  <link rel="stylesheet" href="./app.css?v=4">
   <script src="../js/channels_data.js"></script>
   <script src="../js/movies_data.js"></script>
   <script src="../js/hls.min.js"></script>
 </head>
 <body>
-  <div id="app" class="app-shell">
-    <!-- Left 10-foot Navigation Sidebar -->
-    <aside id="sidebar" class="sidebar" aria-label="მთავარი მენიუ">
+  <div id="app">
+    <!-- Clean Top Navigation Bar (Only 5 Clear Tabs) -->
+    <header class="top-bar">
       <div class="brand">
-        <img src="../icon.png" alt="NextX" class="brand-logo">
-        <div class="brand-text">
-          <span class="brand-title">NEXT<span class="accent">X</span></span>
-          <span class="brand-sub">LG Smart TV</span>
-        </div>
+        <span class="brand-next">NEXT</span><span class="brand-x">X</span>
+        <span class="brand-tag">TV</span>
       </div>
-
-      <nav class="nav-list" id="nav-list">
-        <button class="nav-item active" data-tab="live" tabindex="0">
-          <span class="nav-ico">📺</span>
-          <span class="nav-label">პირდაპირი ეთერი</span>
-        </button>
-        <button class="nav-item" data-tab="movies" tabindex="0">
-          <span class="nav-ico">🎬</span>
-          <span class="nav-label">ფილმები</span>
-        </button>
-        <button class="nav-item" data-tab="series" tabindex="0">
-          <span class="nav-ico">🍿</span>
-          <span class="nav-label">სერიალები</span>
-        </button>
-        <button class="nav-item" data-tab="spin" tabindex="0">
-          <span class="nav-ico">🎰</span>
-          <span class="nav-label">სპინ-რულეტკა</span>
-        </button>
-        <button class="nav-item" data-tab="search" tabindex="0">
-          <span class="nav-ico">🔍</span>
-          <span class="nav-label">ძებნა</span>
-        </button>
-        <button class="nav-item" data-tab="favorites" tabindex="0">
-          <span class="nav-ico">❤️</span>
-          <span class="nav-label">რჩეულები</span>
-        </button>
+      <nav class="top-tabs">
+        <button class="top-tab active" data-tab="tv" tabindex="0">📺 ტელევიზია</button>
+        <button class="top-tab" data-tab="movies" tabindex="0">🎬 ფილმები</button>
+        <button class="top-tab" data-tab="series" tabindex="0">🍿 სერიალები</button>
+        <button class="top-tab" data-tab="spin" tabindex="0">🎰 სპინი</button>
+        <button class="top-tab" data-tab="search" tabindex="0">🔍 ძებნა</button>
       </nav>
-
-      <div class="sidebar-footer">
-        <div id="user-badge" class="user-badge vip">tv.nextx.ge/lg</div>
-        <button id="btn-fullscreen" class="fs-btn" tabindex="0">⛶ სრული ეკრანი</button>
+      <div class="top-right">
+        <span id="clock" class="clock">--:--</span>
       </div>
-    </aside>
+    </header>
 
-    <!-- Main Content Area -->
-    <main id="main-area" class="main-area">
-      <header class="topbar">
-        <div>
-          <h1 id="view-title" class="view-title">📺 პირდაპირი ეთერი</h1>
-          <div id="view-subtitle" class="view-subtitle">აირჩიეთ არხი პულტით (OK) ან LG Magic Remote-ით</div>
-        </div>
-        <div class="topbar-right">
-          <span id="clock-display" class="clock-pill">--:--</span>
-        </div>
-      </header>
-
-      <!-- TAB 1: LIVE TV -->
-      <section id="tab-live" class="tab-view active">
-        <div id="live-playlists" class="pill-row compact">
-          <button class="pill active" data-pl="1" tabindex="0">⭐ ფლეილისტი 1: ბექას VIP</button>
-          <button class="pill" data-pl="2" tabindex="0">📡 ფლეილისტი 2: საერთო IPTV (მეორე პლეილისტი)</button>
-        </div>
-        <div id="live-groups" class="pill-row"></div>
-        <div id="live-grid" class="channel-grid"></div>
-      </section>
-
-      <!-- TAB 2: MOVIES -->
-      <section id="tab-movies" class="tab-view">
-        <div id="movie-cats" class="pill-row">
-          <button class="pill active" data-cat="GEO_ALL" tabindex="0">🇬🇪 ქართულად (ყველა)</button>
-          <button class="pill" data-cat="GEO_MOVIES" tabindex="0">🎬 ქართული კინო</button>
-          <button class="pill" data-cat="ACTION" tabindex="0">💥 მძაფრსიუჟეტიანი</button>
-          <button class="pill" data-cat="COMEDY" tabindex="0">😂 კომედია</button>
-          <button class="pill" data-cat="DRAMA" tabindex="0">🎭 დრამა</button>
-          <button class="pill" data-cat="SCIFI" tabindex="0">🚀 ფანტასტიკა</button>
-          <button class="pill" data-cat="ANIMATION" tabindex="0">👶 ანიმაცია</button>
-          <button class="pill" data-cat="TMDB_TRENDING" tabindex="0">🔥 მსოფლიო ტრენდები</button>
-        </div>
-        <div id="movies-grid" class="poster-grid"></div>
-        <div class="load-more-wrap" id="movies-more-wrap" style="display:none;">
-          <button id="btn-movies-more" class="action-btn secondary" tabindex="0">მეტი ფილმის ჩატვირთვა</button>
-        </div>
-      </section>
-
-      <!-- TAB 3: SERIES -->
-      <section id="tab-series" class="tab-view">
-        <div id="series-cats" class="pill-row">
-          <button class="pill active" data-cat="GEO_SERIES" tabindex="0">🇬🇪 ქართული / ნათარგმნი</button>
-          <button class="pill" data-cat="trending" tabindex="0">🔥 ტრენდული სერიალები</button>
-          <button class="pill" data-cat="top_rated" tabindex="0">⭐ საუკეთესო</button>
-          <button class="pill" data-cat="drama" tabindex="0">🎭 დრამა</button>
-          <button class="pill" data-cat="comedy" tabindex="0">😂 კომედია</button>
-          <button class="pill" data-cat="action" tabindex="0">💥 მძაფრსიუჟეტიანი</button>
-          <button class="pill" data-cat="scifi" tabindex="0">🚀 ფანტასტიკა</button>
-        </div>
-        <div id="series-grid" class="poster-grid"></div>
-        <div class="load-more-wrap" id="series-more-wrap" style="display:none;">
-          <button id="btn-series-more" class="action-btn secondary" tabindex="0">მეტი სერიალის ჩატვირთვა</button>
-        </div>
-      </section>
-
-      <!-- TAB 4: SPIN WHEEL -->
-      <section id="tab-spin" class="tab-view">
-        <div class="spin-panel">
-          <div class="spin-header">
-            <h2>🎰 რა ვნახოთ დღეს? აირჩიე ჟანრი და დაატრიალე სპინი!</h2>
-            <p>სპინი შეგირჩევს 4 საუკეთესო ფილმს — აირჩიე ნებისმიერი და ჩართე პირდაპირ</p>
+    <!-- VIEW 1: LIVE TV (Classic 3-Column Smart TV Layout: Categories | Channels | Live Preview) -->
+    <section id="view-tv" class="view active">
+      <div class="tv-layout">
+        <!-- Column 1: Playlists & Categories -->
+        <div class="tv-col-cats">
+          <div class="pl-switch">
+            <button id="btn-pl-1" class="pl-btn active" tabindex="0">⭐ VIP (131)</button>
+            <button id="btn-pl-2" class="pl-btn" tabindex="0">📡 მეორე</button>
           </div>
-          <div id="spin-genres" class="pill-row">
-            <button class="pill active" data-genre="ALL" tabindex="0">🎲 ყველა ჟანრი</button>
-            <button class="pill" data-genre="GEO_MOVIES" tabindex="0">🇬🇪 ქართული</button>
-            <button class="pill" data-genre="DRAMA" tabindex="0">🎭 დრამა</button>
-            <button class="pill" data-genre="COMEDY" tabindex="0">😂 კომედია</button>
-            <button class="pill" data-genre="ACTION" tabindex="0">💥 მძაფრსიუჟეტიანი</button>
-            <button class="pill" data-genre="SCIFI" tabindex="0">🚀 ფანტასტიკა</button>
-            <button class="pill" data-genre="ANIMATION" tabindex="0">👶 ანიმაცია</button>
-            <button class="pill" data-genre="ROMANCE" tabindex="0">❤️ სასიყვარულო</button>
-          </div>
-          <div class="spin-action-row">
-            <button id="btn-spin-go" class="action-btn primary large" tabindex="0">🎰 დაატრიალე სპინი!</button>
-          </div>
-          <div id="spin-status" class="spin-status"></div>
-          <div id="spin-results" class="poster-grid spin-grid-4"></div>
+          <div id="tv-cats-list" class="tv-cats-list"></div>
         </div>
-      </section>
 
-      <!-- TAB 5: SEARCH -->
-      <section id="tab-search" class="tab-view">
-        <div class="search-bar-wrap">
-          <input id="search-input" type="text" class="tv-input" placeholder="ჩაწერეთ ფილმის, სერიალის ან არხის სახელი..." autocomplete="off">
-          <button id="btn-search-go" class="action-btn primary" tabindex="0">🔍 ძებნა</button>
+        <!-- Column 2: Scrollable Channel List -->
+        <div class="tv-col-channels">
+          <div id="tv-cat-header" class="col-header">ყველა არხი</div>
+          <div id="tv-channels-list" class="tv-channels-list"></div>
         </div>
-        <div id="search-live-section" style="display:none;">
-          <h3 class="section-heading">📺 ნაპოვნი ტელეარხები</h3>
-          <div id="search-live-grid" class="channel-grid"></div>
-        </div>
-        <div id="search-vod-section" style="display:none;">
-          <h3 class="section-heading">🎬 ნაპოვნი ფილმები და სერიალები</h3>
-          <div id="search-vod-grid" class="poster-grid"></div>
-        </div>
-        <div id="search-empty" class="empty-box">ჩაწერეთ საძიებო სიტყვა და დააჭირეთ OK / Enter</div>
-      </section>
 
-      <!-- TAB 6: FAVORITES -->
-      <section id="tab-favorites" class="tab-view">
-        <div id="fav-grid" class="poster-grid"></div>
-        <div id="fav-empty" class="empty-box" style="display:none;">რჩეულები ჯერ ცარიელია — დაამატეთ ფილმები ❤️ ღილაკით</div>
-      </section>
-    </main>
+        <!-- Column 3: Live Preview & Quick Controls -->
+        <div class="tv-col-preview">
+          <div class="preview-box" id="preview-box">
+            <video id="tv-video" class="tv-video" playsinline autoplay></video>
+            <div id="tv-spinner" class="tv-spinner" style="display:none;">იტვირთება...</div>
+            <div id="tv-placeholder" class="tv-placeholder">
+              <div class="ph-icon">📺</div>
+              <div class="ph-title">აირჩიეთ არხი მარცხენა სიიდან</div>
+              <div class="ph-sub">1 დაჭერა = ჩართვა • მეორე დაჭერა = სრული ეკრანი</div>
+            </div>
+          </div>
+
+          <div class="preview-bar">
+            <div class="preview-info">
+              <div id="now-ch-name" class="now-ch-name">არხი არ არის არჩეული</div>
+              <div id="now-ch-meta" class="now-ch-meta">აირჩიეთ არხი და დააჭირეთ OK</div>
+            </div>
+            <div class="preview-actions">
+              <button id="btn-tv-full" class="btn-red" tabindex="0">⛶ სრული ეკრანი</button>
+              <button id="btn-tv-engine" class="btn-dark" tabindex="0">⚙️ Native</button>
+              <button id="btn-tv-live" class="btn-dark" tabindex="0">🔴 LIVE</button>
+              <button id="btn-tv-back15" class="btn-dark" tabindex="0">⏪ -15წთ</button>
+              <button id="btn-tv-back60" class="btn-dark" tabindex="0">⏪ -1სთ</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: MOVIES -->
+    <section id="view-movies" class="view">
+      <div id="movies-cats" class="cat-strip">
+        <button class="cat-btn active" data-cat="GEO_ALL" tabindex="0">🇬🇪 ქართულად</button>
+        <button class="cat-btn" data-cat="GEO_MOVIES" tabindex="0">🎬 ქართული კინო</button>
+        <button class="cat-btn" data-cat="ACTION" tabindex="0">💥 მძაფრსიუჟეტიანი</button>
+        <button class="cat-btn" data-cat="COMEDY" tabindex="0">😂 კომედია</button>
+        <button class="cat-btn" data-cat="DRAMA" tabindex="0">🎭 დრამა</button>
+        <button class="cat-btn" data-cat="SCIFI" tabindex="0">🚀 ფანტასტიკა</button>
+        <button class="cat-btn" data-cat="ANIMATION" tabindex="0">👶 ანიმაცია</button>
+        <button class="cat-btn" data-cat="TMDB_TRENDING" tabindex="0">🔥 ტრენდული</button>
+      </div>
+      <div id="movies-grid" class="poster-grid"></div>
+    </section>
+
+    <!-- VIEW 3: SERIES -->
+    <section id="view-series" class="view">
+      <div id="series-cats" class="cat-strip">
+        <button class="cat-btn active" data-cat="GEO_SERIES" tabindex="0">🇬🇪 სერიალები</button>
+        <button class="cat-btn" data-cat="trending" tabindex="0">🔥 ტრენდული</button>
+        <button class="cat-btn" data-cat="drama" tabindex="0">🎭 დრამა</button>
+        <button class="cat-btn" data-cat="comedy" tabindex="0">😂 კომედია</button>
+        <button class="cat-btn" data-cat="action" tabindex="0">💥 მძაფრსიუჟეტიანი</button>
+      </div>
+      <div id="series-grid" class="poster-grid"></div>
+    </section>
+
+    <!-- VIEW 4: SPIN -->
+    <section id="view-spin" class="view">
+      <div class="spin-wrap">
+        <h2 class="spin-title">🎰 აირჩიე ჟანრი და დაატრიალე სპინი</h2>
+        <div id="spin-genres" class="cat-strip">
+          <button class="cat-btn active" data-genre="ALL" tabindex="0">🎲 ყველა</button>
+          <button class="cat-btn" data-genre="GEO_MOVIES" tabindex="0">🇬🇪 ქართული</button>
+          <button class="cat-btn" data-genre="DRAMA" tabindex="0">🎭 დრამა</button>
+          <button class="cat-btn" data-genre="COMEDY" tabindex="0">😂 კომედია</button>
+          <button class="cat-btn" data-genre="ACTION" tabindex="0">💥 მძაფრსიუჟეტიანი</button>
+          <button class="cat-btn" data-genre="SCIFI" tabindex="0">🚀 ფანტასტიკა</button>
+          <button class="cat-btn" data-genre="ANIMATION" tabindex="0">👶 ანიმაცია</button>
+        </div>
+        <div class="spin-btn-row">
+          <button id="btn-spin-go" class="btn-red btn-big" tabindex="0">🎰 დაატრიალე (4 ფილმი)</button>
+        </div>
+        <div id="spin-grid" class="poster-grid poster-grid-4"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 5: SEARCH -->
+    <section id="view-search" class="view">
+      <div class="search-row">
+        <input id="search-input" type="text" class="search-input" placeholder="ჩაწერეთ არხის ან ფილმის სახელი..." autocomplete="off">
+        <button id="btn-search-go" class="btn-red" tabindex="0">🔍 ძებნა</button>
+      </div>
+      <div id="search-results-channels" class="search-channels-list"></div>
+      <div id="search-results-movies" class="poster-grid"></div>
+    </section>
   </div>
 
-  <!-- Movie / Series Detail Modal -->
-  <div id="detail-modal" class="modal-backdrop" aria-hidden="true">
-    <div class="modal-card">
-      <div class="modal-poster-col">
-        <img id="modal-poster" src="../icon.png" alt="Poster">
-      </div>
-      <div class="modal-info-col">
-        <h2 id="modal-title">სათაური</h2>
-        <div class="modal-meta">
-          <span id="modal-year" class="meta-chip">2025</span>
-          <span id="modal-rating" class="meta-chip gold">⭐ 8.0</span>
-          <span id="modal-type" class="meta-chip">ფილმი</span>
-        </div>
-        <p id="modal-overview" class="modal-overview"></p>
-
-        <div class="sources-block">
-          <div class="picker-label">🌐 ხელმისაწვდომი სერვერები / ხარისხი:</div>
-          <div id="modal-sources" class="pill-row compact"></div>
-        </div>
-
-        <div class="modal-buttons">
-          <button id="btn-modal-play" class="action-btn primary large" tabindex="0">▶️ ყურება</button>
-          <button id="btn-modal-fav" class="action-btn secondary" tabindex="0">❤️ შენახვა</button>
-          <button id="btn-modal-close" class="action-btn danger" tabindex="0">✕ დახურვა (BACK)</button>
+  <!-- Movie Detail Overlay -->
+  <div id="movie-modal" class="modal-bg" style="display:none;">
+    <div class="modal-box">
+      <img id="m-poster" class="m-poster" src="../icon.png" alt="">
+      <div class="m-info">
+        <h2 id="m-title" class="m-title">ფილმი</h2>
+        <div id="m-meta" class="m-meta">2024 • ⭐ 8.0</div>
+        <p id="m-desc" class="m-desc"></p>
+        <div id="m-sources" class="m-sources"></div>
+        <div class="m-actions">
+          <button id="btn-m-play" class="btn-red btn-big" tabindex="0">▶️ ყურება</button>
+          <button id="btn-m-close" class="btn-dark btn-big" tabindex="0">✕ დახურვა</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Fullscreen Video Player Overlay -->
-  <div id="player-overlay" class="player-overlay" aria-hidden="true">
-    <video id="video-el" class="video-el" playsinline></video>
-    <iframe id="iframe-el" class="iframe-el" allowfullscreen allow="autoplay; fullscreen; encrypted-media"></iframe>
-    <button id="btn-iframe-back" class="osd-btn primary iframe-back-fab" tabindex="0">◀ უკან (BACK)</button>
-
-    <div id="player-spinner" class="player-spinner" style="display:none;">
-      <div class="spinner-ring"></div>
-      <div id="player-spinner-text">იტვირთება ნაკადი...</div>
-    </div>
-
-    <div id="player-osd" class="player-osd">
-      <div class="osd-top">
-        <button id="btn-player-back" class="osd-btn" tabindex="0">◀ უკან (BACK)</button>
-        <div class="osd-title-wrap">
-          <div id="osd-title" class="osd-title">NextX Player</div>
-          <div id="osd-sub" class="osd-sub">HD</div>
-        </div>
-        <div class="osd-top-actions">
-          <button id="btn-player-engine" class="osd-btn" tabindex="0">⚙️ რეჟიმი: Auto</button>
-          <button id="btn-player-channels" class="osd-btn" style="display:none;" tabindex="0">📺 არხები</button>
-          <button id="btn-player-archive" class="osd-btn" style="display:none;" tabindex="0">⏪ არქივი</button>
-          <button id="btn-player-sources" class="osd-btn" style="display:none;" tabindex="0">🌐 სერვერი</button>
-          <button id="btn-player-fs" class="osd-btn" tabindex="0">⛶</button>
-        </div>
+  <!-- Fullscreen Player Overlay (LG webOS Transparent Video Plane Safe) -->
+  <div id="fs-player" class="fs-player" style="display:none;">
+    <video id="fs-video" class="fs-video" playsinline autoplay></video>
+    <iframe id="fs-iframe" class="fs-iframe" style="display:none;" allowfullscreen allow="autoplay; fullscreen"></iframe>
+    <div id="fs-osd" class="fs-osd">
+      <div class="fs-top">
+        <button id="btn-fs-back" class="btn-dark" tabindex="0">◀ უკან (BACK)</button>
+        <div id="fs-title" class="fs-title">NextX</div>
+        <button id="btn-fs-prev" class="btn-dark" style="display:none;" tabindex="0">▲ წინა</button>
+        <button id="btn-fs-next" class="btn-dark" style="display:none;" tabindex="0">▼ შემდეგი</button>
+        <button id="btn-fs-engine" class="btn-dark" tabindex="0">⚙️ რეჟიმი</button>
       </div>
-
-      <div class="osd-bottom">
-        <div id="vod-progress-wrap" class="progress-wrap" style="display:none;">
-          <span id="time-cur">00:00</span>
-          <input id="seek-bar" type="range" min="0" max="100" value="0" class="seek-bar">
-          <span id="time-dur">00:00</span>
-        </div>
-        <div class="osd-controls">
-          <button id="btn-rw" class="osd-btn" tabindex="0">⏪ -15წმ</button>
-          <button id="btn-playpause" class="osd-btn primary" tabindex="0">⏸ პაუზა</button>
-          <button id="btn-ff" class="osd-btn" tabindex="0">⏩ +15წმ</button>
-          <button id="btn-ch-prev" class="osd-btn" style="display:none;" tabindex="0">▲ წინა არხი</button>
-          <button id="btn-ch-next" class="osd-btn" style="display:none;" tabindex="0">▼ შემდეგი არხი</button>
-          <span class="osd-hint">LG პულტი: ◀/▶ გადახვევა • OK პაუზა • CH± არხები • BACK დახურვა</span>
-        </div>
+      <div class="fs-bottom">
+        <button id="btn-fs-rw" class="btn-dark" tabindex="0">⏪ -15წმ</button>
+        <button id="btn-fs-pp" class="btn-red" tabindex="0">⏸ პაუზა</button>
+        <button id="btn-fs-ff" class="btn-dark" tabindex="0">⏩ +15წმ</button>
+        <span id="fs-time" class="fs-time"></span>
       </div>
-    </div>
-
-    <div id="player-drawer" class="player-drawer">
-      <div class="player-drawer-header">
-        <h3 id="player-drawer-title">არხები</h3>
-        <button id="btn-drawer-close" class="osd-btn" tabindex="0">✕</button>
-      </div>
-      <div id="player-drawer-list" class="player-drawer-list"></div>
     </div>
   </div>
 
   <div id="toast" class="toast"></div>
-  <script src="./app.js?v=3"></script>
+  <script src="./app.js?v=4"></script>
 </body>
 </html>
